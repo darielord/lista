@@ -12,15 +12,22 @@ export function useTodos() {
   });
 
   useEffect(() => {
+    let cancelled = false;
+
     setState({ status: "loading" });
 
     fetchTodos().then((result) => {
+      if (cancelled) return;
       if (result.ok) {
         setState({ status: "success", data: result.value });
       } else {
         setState({ status: "error", error: result.error });
       }
     });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return state;
