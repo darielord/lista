@@ -75,3 +75,25 @@ export async function toggleTodo(id: number): Promise<Result<Todo, ApiError>> {
 
   return { ok: true, value: updated };
 }
+
+export async function deleteTodo(
+  id: number,
+): Promise<Result<number, ApiError>> {
+  await delay(500);
+
+  const error = maybeFail();
+
+  if (error !== null) {
+    return { ok: false, error };
+  }
+
+  const found = todos.find((t) => t.id === id);
+
+  if (found === undefined) {
+    return { ok: false, error: { kind: "notFound", id } };
+  }
+
+  todos = todos.filter((d) => d.id !== id);
+
+  return { ok: true, value: id };
+}
