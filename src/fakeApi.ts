@@ -54,3 +54,24 @@ export async function createTodo(
 
   return { ok: true, value: todo };
 }
+
+export async function toggleTodo(id: number): Promise<Result<Todo, ApiError>> {
+  await delay(500);
+  const error = maybeFail();
+
+  if (error !== null) {
+    return { ok: false, error };
+  }
+
+  const found = todos.find((t) => t.id === id);
+
+  if (found === undefined) {
+    return { ok: false, error: { kind: "notFound", id } };
+  }
+
+  const updated: Todo = { ...found, done: !found.done };
+
+  todos = todos.map((t) => (t.id === id ? updated : t));
+
+  return { ok: true, value: updated };
+}
