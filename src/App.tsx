@@ -12,7 +12,20 @@ function App() {
       return <p> {"Cargando..."} </p>;
 
     case "success":
-      return <p> {state.data.length} </p>;
+      return (
+        <ul>
+          {state.data.map((el) =>
+            el.done ? (
+              <li style={{ textDecoration: "line-through" }} key={el.id}>
+                {" "}
+                {el.title}{" "}
+              </li>
+            ) : (
+              <li key={el.id}> {el.title} </li>
+            ),
+          )}{" "}
+        </ul>
+      );
 
     case "error":
       return <p> {state.error.kind} </p>;
