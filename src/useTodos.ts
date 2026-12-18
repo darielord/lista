@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { RequestState } from "./types";
-import { fetchTodos } from "./fakeApi";
+import { createTodo, deleteTodo, fetchTodos, toggleTodo } from "./fakeApi";
 
 import { type ApiError } from "./types";
 
@@ -8,13 +8,55 @@ import { type Todo } from "./types";
 
 export function useTodos() {
   const [state, setState] = useState<RequestState<Todo[], ApiError>>({
-    status: "idle",
+    status: "loading",
   });
+
+  function toggle(id: number) {
+    toggleTodo(id).then((result) => {
+      if (result.ok) {
+        setState((prev) =>
+          prev.status === "success"
+            ? {
+                status: "success",
+                data: prev.data.map((p) =>
+                  p.id === result.value.id ? result.value : p,
+                ),
+              }
+            : prev,
+        );
+      }
+    });
+  }
+
+  function remove(id: number) {
+    deleteTodo(id).then((result) => {
+      if (result.ok) {
+        setState((prev) =>
+          prev.status === "success"
+            ? {
+                status: "success",
+                data: prev.data.filter((f) => f.id !== result.value),
+              }
+            : prev,
+        );
+      }
+    });
+  }
+
+  function add(title: string) {
+    createTodo(title).then((result) => {
+      if (result.ok) {
+        setState((prev) =>
+          prev.status === "success"
+            ? { status: "success", data: [...prev.data, result.value] }
+            : prev,
+        );
+      }
+    });
+  }
 
   useEffect(() => {
     let cancelled = false;
-
-    setState({ status: "loading" });
 
     fetchTodos().then((result) => {
       if (cancelled) return;
@@ -30,5 +72,5 @@ export function useTodos() {
     };
   }, []);
 
-  return state;
+  return { state, add, toggle, remove };
 }
