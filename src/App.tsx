@@ -3,7 +3,7 @@ import { useTodos } from "./useTodos";
 import { TodoForm } from "./TodoForm";
 
 function App() {
-  const { state, add } = useTodos();
+  const { state, add, toggle, remove } = useTodos();
 
   switch (state.status) {
     case "idle":
@@ -17,22 +17,35 @@ function App() {
         <>
           <TodoForm onAdd={add} />
           <ul>
-            {state.data.map((el) =>
-              el.done ? (
-                <li style={{ textDecoration: "line-through" }} key={el.id}>
-                  {" "}
-                  {el.title}{" "}
-                </li>
-              ) : (
-                <li key={el.id}> {el.title} </li>
-              ),
-            )}{" "}
+            {state.data.map((todo) => (
+              <li
+                style={{ textDecoration: todo.done ? "line-through" : "none" }}
+                key={todo.id}
+              >
+                {todo.title}{" "}
+                <button onClick={() => toggle(todo.id)}> Alternar </button>{" "}
+                <button onClick={() => remove(todo.id)}> Borrar </button>{" "}
+              </li>
+            ))}
           </ul>
         </>
       );
 
     case "error":
-      return <p> {state.error.kind} </p>;
+      switch (state.error.kind) {
+        case "network":
+          return <p> {"No hay conexion"} </p>;
+        case "server":
+          return <p> {`Server fallo ${state.error.status}`} </p>;
+
+        case "notFound":
+          return <p> {`No encontre tarea ${state.error.id}`} </p>;
+
+        default: {
+          const erroritos: never = state.error;
+          throw new Error(`${erroritos}`);
+        }
+      }
 
     default: {
       const exhaustive: never = state;
