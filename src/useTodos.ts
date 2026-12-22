@@ -55,6 +55,18 @@ export function useTodos() {
     });
   }
 
+  function retry() {
+    setState({ status: "loading" });
+
+    fetchTodos().then((result) => {
+      if (result.ok) {
+        setState({ status: "success", data: result.value });
+      } else {
+        setState({ status: "error", error: result.error });
+      }
+    });
+  }
+
   useEffect(() => {
     let cancelled = false;
 
@@ -72,5 +84,5 @@ export function useTodos() {
     };
   }, []);
 
-  return { state, add, toggle, remove };
+  return { state, add, toggle, remove, retry };
 }

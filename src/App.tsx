@@ -1,9 +1,27 @@
 import "./App.css";
 import { useTodos } from "./useTodos";
 import { TodoForm } from "./TodoForm";
+import type { ApiError } from "./types";
+
+function errorMessage(error: ApiError): string {
+  switch (error.kind) {
+    case "network":
+      return "No hay conexion";
+    case "server":
+      return `Server fallo ${error.status}`;
+
+    case "notFound":
+      return `No encontre tarea ${error.id}`;
+
+    default: {
+      const erroritos: never = error;
+      throw new Error(`${erroritos}`);
+    }
+  }
+}
 
 function App() {
-  const { state, add, toggle, remove } = useTodos();
+  const { state, add, toggle, remove, retry } = useTodos();
 
   switch (state.status) {
     case "idle":
@@ -32,20 +50,12 @@ function App() {
       );
 
     case "error":
-      switch (state.error.kind) {
-        case "network":
-          return <p> {"No hay conexion"} </p>;
-        case "server":
-          return <p> {`Server fallo ${state.error.status}`} </p>;
-
-        case "notFound":
-          return <p> {`No encontre tarea ${state.error.id}`} </p>;
-
-        default: {
-          const erroritos: never = state.error;
-          throw new Error(`${erroritos}`);
-        }
-      }
+      return (
+        <>
+          <p> {errorMessage(state.error)} </p>
+          <button onClick={() => retry()}> Reintentar </button>
+        </>
+      );
 
     default: {
       const exhaustive: never = state;
