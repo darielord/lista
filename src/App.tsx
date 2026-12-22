@@ -21,7 +21,7 @@ function errorMessage(error: ApiError): string {
 }
 
 function App() {
-  const { state, add, toggle, remove, retry } = useTodos();
+  const { state, add, toggle, remove, retry, pendingId } = useTodos();
 
   switch (state.status) {
     case "idle":
@@ -41,7 +41,13 @@ function App() {
                 key={todo.id}
               >
                 {todo.title}{" "}
-                <button onClick={() => toggle(todo.id)}> Alternar </button>{" "}
+                <button
+                  onClick={() => toggle(todo.id)}
+                  disabled={pendingId === todo.id}
+                >
+                  {" "}
+                  Alternar{" "}
+                </button>{" "}
                 <button onClick={() => remove(todo.id)}> Borrar </button>{" "}
               </li>
             ))}

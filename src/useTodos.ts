@@ -11,8 +11,12 @@ export function useTodos() {
     status: "loading",
   });
 
+  const [pendingId, setPendingId] = useState<number | null>(null);
+
   function toggle(id: number) {
+    setPendingId(id);
     toggleTodo(id).then((result) => {
+      setPendingId(null);
       if (result.ok) {
         setState((prev) =>
           prev.status === "success"
@@ -84,5 +88,5 @@ export function useTodos() {
     };
   }, []);
 
-  return { state, add, toggle, remove, retry };
+  return { state, add, toggle, remove, retry, pendingId };
 }
