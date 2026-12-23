@@ -57,6 +57,8 @@ function App() {
 
           <button onClick={() => setFilter("done")}>Hechas </button>
 
+          <p> {`Pendientes: ${state.data}`} </p>
+
           <ul>
             {state.data
               .filter((todo) => matchesFilter(todo, filter))
