@@ -13,8 +13,22 @@ export function useTodos() {
 
   const [pendingId, setPendingId] = useState<number | null>(null);
 
+  function flipDone(id: number) {
+    setState((prev) =>
+      prev.status === "success"
+        ? {
+            status: "success",
+            data: prev.data.map((p) =>
+              p.id === id ? { ...p, done: !p.done } : p,
+            ),
+          }
+        : prev,
+    );
+  }
+
   function toggle(id: number) {
     setPendingId(id);
+    flipDone(id);
     toggleTodo(id).then((result) => {
       setPendingId(null);
       if (result.ok) {
@@ -28,6 +42,8 @@ export function useTodos() {
               }
             : prev,
         );
+      } else {
+        flipDone(id);
       }
     });
   }

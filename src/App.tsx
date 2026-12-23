@@ -2,6 +2,8 @@ import "./App.css";
 import { useTodos } from "./useTodos";
 import { TodoForm } from "./TodoForm";
 import type { ApiError } from "./types";
+import { useState } from "react";
+import { type Todo } from "./types";
 
 function errorMessage(error: ApiError): string {
   switch (error.kind) {
@@ -20,9 +22,25 @@ function errorMessage(error: ApiError): string {
   }
 }
 
+export type Filter = "all" | "done" | "pending";
+
+export function matchesFilter(todo: Todo, filter: Filter): boolean {
+  switch (filter) {
+    case "all":
+      return true;
+
+    case "done":
+      return todo.done;
+
+    case "pending":
+      return !todo.done;
+  }
+}
+
 function App() {
   const { state, add, toggle, remove, retry, pendingId } = useTodos();
 
+  const [filter, setFilter] = useState<Filter>("all");
   switch (state.status) {
     case "idle":
       return <p> {"Cargando..."} </p>;
@@ -34,23 +52,32 @@ function App() {
       return (
         <>
           <TodoForm onAdd={add} />
+          <button onClick={() => setFilter("all")}>Todas </button>
+          <button onClick={() => setFilter("pending")}>Pendientes </button>
+
+          <button onClick={() => setFilter("done")}>Hechas </button>
+
           <ul>
-            {state.data.map((todo) => (
-              <li
-                style={{ textDecoration: todo.done ? "line-through" : "none" }}
-                key={todo.id}
-              >
-                {todo.title}{" "}
-                <button
-                  onClick={() => toggle(todo.id)}
-                  disabled={pendingId === todo.id}
+            {state.data
+              .filter((todo) => matchesFilter(todo, filter))
+              .map((todo) => (
+                <li
+                  style={{
+                    textDecoration: todo.done ? "line-through" : "none",
+                  }}
+                  key={todo.id}
                 >
-                  {" "}
-                  Alternar{" "}
-                </button>{" "}
-                <button onClick={() => remove(todo.id)}> Borrar </button>{" "}
-              </li>
-            ))}
+                  {todo.title}{" "}
+                  <button
+                    onClick={() => toggle(todo.id)}
+                    disabled={pendingId === todo.id}
+                  >
+                    {" "}
+                    Alternar{" "}
+                  </button>{" "}
+                  <button onClick={() => remove(todo.id)}> Borrar </button>{" "}
+                </li>
+              ))}
           </ul>
         </>
       );
